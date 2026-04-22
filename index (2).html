@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý điểm học tập</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        /* Phần nhập tên và lớp linh hoạt */
+        .header-info input {
+            border: 1px dashed #ccc; /* Thêm viền đứt đoạn để người dùng biết là có thể nhập */
+            background: transparent;
+            text-align: center;
+            width: 100%;
+            outline: none;
+            display: block;
+            margin: 5px auto;
+            padding: 5px;
+            transition: all 0.3s;
+        }
+        #userName {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        #userClass {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        .header-info input:focus {
+            border: 1px solid #27ae60;
+            background-color: #fff;
+            border-radius: 4px;
+        }
+
+        /* Form nhập điểm */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            flex: 1;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #219150;
+        }
+
+        /* Bảng hiển thị */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+        .avg-score {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e67e22;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-info">
+        <input type="text" id="userName" placeholder="Mời nhập tên của bạn" value="">
+        <input type="text" id="userClass" placeholder="Mời nhập lớp của bạn" value="">
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="subjectName" placeholder="Tên môn học">
+        <input type="number" id="subjectScore" placeholder="Điểm" step="0.1" min="0" max="10">
+        <button onclick="addSubject()">Thêm</button>
+    </div>
+
+    <table id="scoreTable">
+        <thead>
+            <tr>
+                <th>STT</th>
+                <th>Môn học</th>
+                <th>Điểm</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <div class="avg-score">
+        Điểm trung bình: <span id="average">0</span>
+    </div>
+</div>
+
+<script>
+    let subjects = [];
+
+    // Tải thông tin từ localStorage nếu đã từng nhập trước đó
+    window.onload = () => {
+        const savedName = localStorage.getItem('userName');
+        const savedClass = localStorage.getItem('userClass');
+        if (savedName) document.getElementById('userName').value = savedName;
+        if (savedClass) document.getElementById('userClass').value = savedClass;
+    };
+
+    // Lưu lại thông tin ngay khi người dùng gõ
+    document.getElementById('userName').addEventListener('input', (e) => {
+        localStorage.setItem('userName', e.target.value);
+    });
+    document.getElementById('userClass').addEventListener('input', (e) => {
+        localStorage.setItem('userClass', e.target.value);
+    });
+
+    function addSubject() {
+        const nameInput = document.getElementById('subjectName');
+        const scoreInput = document.getElementById('subjectScore');
+        
+        const name = nameInput.value.trim();
+        const score = parseFloat(scoreInput.value);
+
+        if (name === "" || isNaN(score)) {
+            alert("Vui lòng nhập đầy đủ tên môn và điểm!");
+            return;
+        }
+
+        subjects.push({ name, score });
+        updateTable();
+
+        nameInput.value = "";
+        scoreInput.value = "";
+    }
+
+    function updateTable() {
+        const tbody = document.querySelector("#scoreTable tbody");
+        tbody.innerHTML = "";
+        let total = 0;
+
+        subjects.forEach((item, index) => {
+            total += item.score;
+            const row = `<tr>
+                <td>${index + 1}</td>
+                <td>${item.name}</td>
+                <td>${item.score}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+
+        const avg = subjects.length > 0 ? (total / subjects.length).toFixed(2) : 0;
+        document.getElementById('average').innerText = avg;
+    }
+</script>
+
+</body>
+</html>
