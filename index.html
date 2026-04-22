@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý điểm môn học</title>
+    <style>
+        /* CSS: Giao diện cho trang web */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 50px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box; /* Giúp padding không làm tràn input */
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #555;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f2f5;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: right;
+            color: #333;
+        }
+
+        #average-score {
+            color: #d93025;
+        }
+
+        .btn-delete {
+            background-color: #ff4d4d;
+            padding: 5px 10px;
+            font-size: 12px;
+            width: auto;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Quản lý điểm môn học</h2>
+
+        <div class="input-group">
+            <label for="subject">Tên môn học:</label>
+            <input type="text" id="subject" placeholder="Ví dụ: Cấu trúc dữ liệu">
+        </div>
+
+        <div class="input-group">
+            <label for="score">Điểm số:</label>
+            <input type="number" id="score" step="0.1" min="0" max="10" placeholder="Nhập điểm từ 0 - 10">
+        </div>
+
+        <button onclick="addSubject()">Thêm vào danh sách</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Môn</th>
+                    <th>Điểm</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="subject-list">
+                </tbody>
+        </table>
+
+        <div class="result">
+            Điểm trung bình: <span id="average-score">0.00</span>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript: Xử lý logic tính toán và hiển thị
+        let subjects = [];
+
+        function addSubject() {
+            const subjectInput = document.getElementById('subject');
+            const scoreInput = document.getElementById('score');
+
+            const name = subjectInput.value.trim();
+            const score = parseFloat(scoreInput.value);
+
+            // Kiểm tra tính hợp lệ của dữ liệu
+            if (name === "" || isNaN(score) || score < 0 || score > 10) {
+                alert("Vui lòng nhập tên môn và điểm chính xác (0-10)!");
+                return;
+            }
+
+            // Thêm vào mảng dữ liệu
+            subjects.push({ name, score });
+
+            // Xóa nội dung trong ô nhập sau khi thêm thành công
+            subjectInput.value = "";
+            scoreInput.value = "";
+            subjectInput.focus();
+
+            renderData();
+        }
+
+        function deleteSubject(index) {
+            subjects.splice(index, 1);
+            renderData();
+        }
+
+        function renderData() {
+            const tableBody = document.getElementById('subject-list');
+            const avgSpan = document.getElementById('average-score');
+
+            tableBody.innerHTML = "";
+            let totalScore = 0;
+
+            subjects.forEach((item, index) => {
+                totalScore += item.score;
+
+                const row = `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.name}</td>
+                        <td>${item.score.toFixed(1)}</td>
+                        <td><button class="btn-delete" onclick="deleteSubject(${index})">Xóa</button></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+
+            // Tính trung bình cộng
+            const average = subjects.length > 0 ? (totalScore / subjects.length).toFixed(2) : "0.00";
+            avgSpan.innerText = average;
+        }
+    </script>
+
+</body>
+</html>
